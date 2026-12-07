@@ -43,7 +43,7 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {"Subscription": "public/js/subscription.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -129,9 +129,12 @@ app_license = "mit"
 # ---------------
 # Override standard doctype classes
 
-# override_doctype_class = {
-# 	"ToDo": "custom_app.overrides.CustomToDo"
-# }
+override_doctype_class = {
+	"Subscription": "rpl_live.custom_code.subscription.overrides.RPLSubscription",
+}
+
+# Subscription renewal custom fields
+after_migrate = ["rpl_live.custom_code.subscription.custom_fields.setup_custom_fields"]
 
 # Document Events
 # ---------------
@@ -147,6 +150,12 @@ app_license = "mit"
 
 # Scheduled Tasks
 # ---------------
+
+scheduler_events = {
+	"daily": [
+		"rpl_live.custom_code.subscription.renewal.run_daily",
+	],
+}
 
 # scheduler_events = {
 # 	"all": [
