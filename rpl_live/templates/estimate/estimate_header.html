@@ -1,0 +1,6 @@
+{#- Estimate paper header (same as the "Estimate Chetak Engineering" Document Template). -#}
+<style>.dg-est-p2{min-height:1270px !important}</style>
+<table style="width:100%;border-collapse:collapse"><tr><td style="vertical-align:top">
+{% if co.logo %}<img src="{{ co.logo }}" style="height:64px;max-width:240px" alt="Company logo">{% else %}<div style="display:inline-block;border:1px solid #1d2340;border-radius:4px;padding:8px 14px;font-size:27px;font-weight:bold;letter-spacing:1px;color:#10172e">RAINDROP</div>{% endif %}
+<div style="margin-top:12px;font-weight:bold;font-size:10.5pt;line-height:1.5">{{ (doc.company_address or "") | e | replace("\n", "<br>") }}<br>Tax ID: {{ co.vat }}</div></td>
+<td style="vertical-align:top;text-align:right;font-size:25px;font-weight:bold;letter-spacing:3px">{{ doc.heading or "ESTIMATE" }}</td></tr></table>

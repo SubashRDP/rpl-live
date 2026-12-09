@@ -1,16 +1,12 @@
-// Fill Annual Rate from the plan when a plan is picked in the Plans table.
-// Annual Rate = Cost x billing periods in a year (worked out on the server).
-frappe.ui.form.on("Subscription Plan Detail", {
-	plan(frm, cdt, cdn) {
-		const row = locals[cdt][cdn];
-		if (!row.plan) return;
-
-		frappe.call({
-			method: "rpl_live.custom_code.subscription.overrides.get_annual_rate",
-			args: { plan: row.plan },
-			callback(r) {
-				frappe.model.set_value(cdt, cdn, "custom_annual_rate", r.message || 0);
-			},
-		});
+// Accounts User dropdown shows only enabled users who have the Accounts User role.
+frappe.ui.form.on("Subscription", {
+	setup(frm) {
+		frm.set_query("custom_accounts_user", () => ({
+			query: "rpl_live.custom_code.subscription.overrides.get_accounts_users",
+		}));
+		// Only active Estimate templates.
+		frm.set_query("custom_estimate_template", () => ({
+			filters: { is_active: 1 },
+		}));
 	},
 });

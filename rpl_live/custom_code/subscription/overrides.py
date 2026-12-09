@@ -3,52 +3,38 @@
 
 import frappe
 from frappe import _
-from frappe.utils import cint, flt
+from frappe.utils import flt
 
 from erpnext.accounts.doctype.subscription.subscription import Subscription
 
-PERIODS_PER_YEAR = {"Day": 365, "Week": 52, "Month": 12, "Year": 1}
-
 
 @frappe.whitelist()
-def get_annual_rate(plan):
-	"""Plan price for 12 months.
-
-	Fixed Rate: Cost is for one billing period, so Cost x billing periods in a year
-	(e.g. Month x 6 -> Cost x 2). Monthly Rate: Cost x 12.
-	Based On Price List: returns 0, the user types the rate.
-	"""
-	p = frappe.db.get_value(
-		"Subscription Plan",
-		plan,
-		["price_determination", "cost", "billing_interval", "billing_interval_count"],
-		as_dict=True,
+@frappe.validate_and_sanitize_search_inputs
+def get_accounts_users(doctype, txt, searchfield, start, page_len, filters):
+	"""Enabled users who have the Accounts User role, for the Accounts User dropdown."""
+	return frappe.db.sql(
+		"""
+		select distinct u.name, u.full_name
+		from `tabUser` u
+		join `tabHas Role` r on r.parent = u.name and r.parenttype = 'User'
+		where r.role = 'Accounts User'
+			and u.enabled = 1
+			and u.user_type = 'System User'
+			and (u.name like %(txt)s or u.full_name like %(txt)s)
+		order by u.name
+		limit %(start)s, %(page_len)s
+		""",
+		{"txt": f"%{txt}%", "start": start, "page_len": page_len},
 	)
-	if not p:
-		return 0
-	if p.price_determination == "Monthly Rate":
-		return flt(p.cost * 12, 2)
-	if p.price_determination != "Fixed Rate":
-		return 0
-
-	periods_per_year = PERIODS_PER_YEAR.get(p.billing_interval, 12) / (cint(p.billing_interval_count) or 1)
-	return flt(flt(p.cost) * periods_per_year, 2)
 
 
 class RPLSubscription(Subscription):
 	def validate(self):
 		super().validate()
-		self.set_missing_annual_rates()
 		self.validate_renewal_settings()
 
-	def set_missing_annual_rates(self):
-		"""Fill an empty Annual Rate from the plan. A rate the user typed is kept."""
-		for row in self.plans:
-			if row.plan and not flt(row.get("custom_annual_rate")):
-				row.custom_annual_rate = get_annual_rate(row.plan)
-
 	def validate_renewal_settings(self):
-		"""Renewal alerts need a customer, an end date and an annual rate on every plan row."""
+		"""Renewal alerts need a customer, an end date, an Accounts User with the role and a plan Cost on every row."""
 		if not self.get("custom_enable_renewal_alerts"):
 			return
 
@@ -58,10 +44,15 @@ class RPLSubscription(Subscription):
 		if not self.end_date:
 			frappe.throw(_("Subscription End Date is required when Renewal Alerts are enabled."))
 
+		if self.custom_accounts_user and "Accounts User" not in frappe.get_roles(self.custom_accounts_user):
+			frappe.throw(
+				_("{0} does not have the Accounts User role.").format(frappe.bold(self.custom_accounts_user))
+			)
+
 		for row in self.plans:
-			if flt(row.get("custom_annual_rate")) <= 0:
+			if flt(frappe.db.get_value("Subscription Plan", row.plan, "cost")) <= 0:
 				frappe.throw(
-					_("Row {0}: Annual Rate is required for plan {1} when Renewal Alerts are enabled.").format(
+					_("Row {0}: plan {1} needs a Cost when Renewal Alerts are enabled.").format(
 						row.idx, frappe.bold(row.plan)
 					)
 				)

@@ -1,0 +1,331 @@
+{
+ "actions": [],
+ "autoname": "EST-.YYYY.-.#####",
+ "creation": "2026-12-08 13:00:00.000000",
+ "custom": 0,
+ "description": "One row for each Estimate emailed. Shows the PDF exactly as it was sent.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "preview_tab",
+  "preview_html",
+  "details_tab",
+  "estimate_template",
+  "company",
+  "subscription",
+  "customer",
+  "customer_name",
+  "customer_address",
+  "column_break_main",
+  "issue_date",
+  "start_date",
+  "valid_through",
+  "items_section",
+  "items",
+  "totals_section",
+  "discount",
+  "column_break_totals",
+  "total",
+  "taxable",
+  "vat",
+  "grand_total",
+  "email_section",
+  "recipients",
+  "subject",
+  "column_break_email",
+  "sent_on",
+  "sent_by",
+  "status",
+  "pdf_file",
+  "text_section",
+  "heading",
+  "company_address",
+  "unit",
+  "log_column_break_text",
+  "payment_terms",
+  "payment_frequency",
+  "currency_text",
+  "log_terms_section",
+  "agreement",
+  "customer_reference",
+  "closing_note"
+ ],
+ "fields": [
+  {
+   "fieldname": "preview_tab",
+   "fieldtype": "Tab Break",
+   "label": "Preview"
+  },
+  {
+   "fieldname": "preview_html",
+   "fieldtype": "HTML",
+   "label": "Preview"
+  },
+  {
+   "fieldname": "details_tab",
+   "fieldtype": "Tab Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "estimate_template",
+   "fieldtype": "Link",
+   "label": "Estimate Template",
+   "options": "Estimate",
+   "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "subscription",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Subscription",
+   "options": "Subscription",
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Customer",
+   "options": "Customer",
+   "read_only": 1,
+   "hidden": 1
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Customer Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer_address",
+   "fieldtype": "Small Text",
+   "label": "Customer Address",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_main",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "issue_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Issued Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "label": "Start Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "valid_through",
+   "fieldtype": "Date",
+   "label": "Subscription Valid Through",
+   "read_only": 1
+  },
+  {
+   "fieldname": "items_section",
+   "fieldtype": "Section Break",
+   "label": "Items"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "Estimate Item",
+   "read_only": 1
+  },
+  {
+   "fieldname": "totals_section",
+   "fieldtype": "Section Break",
+   "label": "Totals"
+  },
+  {
+   "fieldname": "discount",
+   "fieldtype": "Currency",
+   "label": "Discount Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_totals",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "total",
+   "fieldtype": "Currency",
+   "label": "Total",
+   "read_only": 1
+  },
+  {
+   "fieldname": "taxable",
+   "fieldtype": "Currency",
+   "label": "Taxable",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vat",
+   "fieldtype": "Currency",
+   "label": "VAT (13%)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "grand_total",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Grand Total",
+   "read_only": 1
+  },
+  {
+   "fieldname": "email_section",
+   "fieldtype": "Section Break",
+   "label": "Email"
+  },
+  {
+   "fieldname": "recipients",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Sent To",
+   "read_only": 1
+  },
+  {
+   "fieldname": "subject",
+   "fieldtype": "Data",
+   "label": "Subject",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_email",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sent_on",
+   "fieldtype": "Datetime",
+   "label": "Sent On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sent_by",
+   "fieldtype": "Link",
+   "label": "Sent By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Queued\nFailed",
+   "read_only": 1
+  },
+  {
+   "fieldname": "pdf_file",
+   "fieldtype": "Attach",
+   "label": "PDF Sent",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "text_section",
+   "fieldtype": "Section Break",
+   "label": "Paper Text (copied from the template)"
+  },
+  {
+   "fieldname": "heading",
+   "fieldtype": "Data",
+   "label": "Heading",
+   "read_only": 1
+  },
+  {
+   "fieldname": "company_address",
+   "fieldtype": "Small Text",
+   "label": "Company Address",
+   "read_only": 1
+  },
+  {
+   "fieldname": "unit",
+   "fieldtype": "Data",
+   "label": "Unit",
+   "read_only": 1
+  },
+  {
+   "fieldname": "log_column_break_text",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "payment_terms",
+   "fieldtype": "Data",
+   "label": "3. Professional Service Payment Terms",
+   "read_only": 1
+  },
+  {
+   "fieldname": "payment_frequency",
+   "fieldtype": "Data",
+   "label": "4. Professional Services Payment Frequency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "currency_text",
+   "fieldtype": "Data",
+   "label": "5. Currency",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "log_terms_section",
+   "fieldtype": "Section Break",
+   "label": "Terms"
+  },
+  {
+   "fieldname": "agreement",
+   "fieldtype": "Text Editor",
+   "label": "1. Agreement",
+   "read_only": 1
+  },
+  {
+   "fieldname": "customer_reference",
+   "fieldtype": "Small Text",
+   "label": "7. Customer Reference",
+   "read_only": 1
+  },
+  {
+   "fieldname": "closing_note",
+   "fieldtype": "Text Editor",
+   "label": "Closing Note",
+   "read_only": 1
+  }
+ ],
+ "in_create": 1,
+ "istable": 0,
+ "links": [],
+ "modified": "2026-12-09 10:15:28.179175",
+ "modified_by": "Administrator",
+ "module": "rpl_live",
+ "name": "Estimate Log",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "customer_name",
+ "track_changes": 0
+}

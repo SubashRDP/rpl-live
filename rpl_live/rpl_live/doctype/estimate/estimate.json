@@ -1,0 +1,191 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:template_name",
+ "creation": "2026-12-08 12:00:00.000000",
+ "custom": 0,
+ "description": "Estimate templates: the text printed on an Estimate. Duplicate one to make another.",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "template_tab",
+  "template_name",
+  "company",
+  "column_break_top",
+  "is_active",
+  "text_section",
+  "heading",
+  "company_address",
+  "unit",
+  "column_break_text",
+  "payment_terms",
+  "payment_frequency",
+  "currency_text",
+  "terms_section",
+  "agreement",
+  "customer_reference",
+  "closing_note",
+  "preview_tab",
+  "preview_html"
+ ],
+ "fields": [
+  {
+   "fieldname": "template_tab",
+   "fieldtype": "Tab Break",
+   "label": "Template"
+  },
+  {
+   "fieldname": "template_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Template Name",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_top",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "1",
+   "description": "Only active templates can be picked on a Subscription.",
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Active"
+  },
+  {
+   "fieldname": "text_section",
+   "fieldtype": "Section Break",
+   "label": "Paper Text"
+  },
+  {
+   "default": "ESTIMATE",
+   "fieldname": "heading",
+   "fieldtype": "Data",
+   "label": "Heading"
+  },
+  {
+   "default": "Raindrop Inc. Pvt. Ltd.\nLazimpat-02, Kathmandu.",
+   "fieldname": "company_address",
+   "fieldtype": "Small Text",
+   "label": "Company Address"
+  },
+  {
+   "default": "Month",
+   "description": "Shown in the Unit column of every item row.",
+   "fieldname": "unit",
+   "fieldtype": "Data",
+   "label": "Unit"
+  },
+  {
+   "fieldname": "column_break_text",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Net 15",
+   "fieldname": "payment_terms",
+   "fieldtype": "Data",
+   "label": "3. Professional Service Payment Terms"
+  },
+  {
+   "default": "100% In Advance",
+   "fieldname": "payment_frequency",
+   "fieldtype": "Data",
+   "label": "4. Professional Services Payment Frequency"
+  },
+  {
+   "default": "NPR",
+   "fieldname": "currency_text",
+   "fieldtype": "Data",
+   "label": "5. Currency"
+  },
+  {
+   "fieldname": "terms_section",
+   "fieldtype": "Section Break",
+   "label": "Terms"
+  },
+  {
+   "default": "<p>Except as expressly stated below, the terms and conditions of the application agreement between the customer and Raindrop (including any updated URL Terms or other applicable web-based terms in effect as of the date of this Estimate) shall apply to the products and/or sercives listed herein.</p><p>This Estimate is non-cancellable and all fees are non-refundable, unless explicitly stated otherwise in this document or in the Agreement.</p>",
+   "fieldname": "agreement",
+   "fieldtype": "Text Editor",
+   "label": "1. Agreement"
+  },
+  {
+   "default": "Raindrop may refer to You as a Raindrop Customer of the ordered Services in Sales Presentations, marketing materials and activities",
+   "fieldname": "customer_reference",
+   "fieldtype": "Small Text",
+   "label": "7. Customer Reference"
+  },
+  {
+   "default": "<p>Upon your execution, this document is a binding order for the products and services set forth herein.</p><p>Raindrop Relies on the accuracy of the billing information listed above, and is unable to issue a credit memo or resubmit an invoice due to incorrect billing information listed. Please ensure your company name, addresses and contacts included on this document are correct.</p>",
+   "description": "Printed below the signature lines.",
+   "fieldname": "closing_note",
+   "fieldtype": "Text Editor",
+   "label": "Closing Note"
+  },
+  {
+   "fieldname": "preview_tab",
+   "fieldtype": "Tab Break",
+   "label": "Preview"
+  },
+  {
+   "fieldname": "preview_html",
+   "fieldtype": "HTML",
+   "label": "Preview"
+  }
+ ],
+ "istable": 0,
+ "links": [],
+ "modified": "2026-12-08 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "rpl_live",
+ "name": "Estimate",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "template_name",
+ "track_changes": 1
+}

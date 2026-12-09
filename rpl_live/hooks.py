@@ -193,6 +193,9 @@ scheduler_events = {
 # override_doctype_dashboards = {
 # 	"Task": "rpl_live.task.get_dashboard_data"
 # }
+override_doctype_dashboards = {
+	"Subscription Plan": "rpl_live.custom_code.subscription.dashboard.get_subscription_plan_dashboard",
+}
 
 # exempt linked doctypes from being automatically cancelled
 #
