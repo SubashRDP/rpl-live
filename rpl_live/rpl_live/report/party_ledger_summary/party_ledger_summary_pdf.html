@@ -1,0 +1,87 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+* { box-sizing: border-box; }
+body { font: 11px Arial, sans-serif; color: #222; line-height: 1.5; margin: 0; }
+.head { display: table; width: 100%; }
+.company, .title { display: table-cell; vertical-align: top; }
+.company { font-size: 13px; font-weight: bold; }
+.title { text-align: right; font-size: 15px; font-weight: bold; }
+.meta { display: table; width: 100%; font-size: 10px; color: #555; margin: 4px 0 6px; border-bottom: 1px solid #bbb; padding-bottom: 4px; }
+.meta span { display: table-cell; }
+.meta span:last-child { text-align: right; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th { background: #f0f2f5; border-top: 1px solid #aaa; border-bottom: 1px solid #aaa; padding: 5px; text-align: left; }
+td { border-bottom: 1px solid #e8e8e8; padding: 4px 5px; vertical-align: top; }
+.r { text-align: right; }
+.nowrap { white-space: nowrap; }
+.group-head td { font-weight: bold; background: #f7f8fa; border-top: 1px solid #ccc; }
+.group-total td { font-weight: bold; border-top: 1px solid #aaa; border-bottom: 1px solid #aaa; }
+.grand-total td { font-weight: bold; border-top: 2px solid #555; border-bottom: 2px solid #555; }
+.page-no { text-align: center; font-size: 10px; color: #555; margin-top: 8px; }
+.page { page-break-after: always; }
+.page:last-child { page-break-after: auto; }
+{% if orientation == 'Portrait' %}
+body { font-size: 9px; line-height: 1.4; }
+th { padding: 4px; }
+td { padding: 3px 4px; }
+{% endif %}
+</style>
+</head>
+<body>
+{% set is_customer = party_type == 'Customer' %}
+{% for rows in pages %}
+<div class="page">
+	<div class="head">
+		<div class="company">{{ filters.company or '' }}</div>
+		<div class="title">{{ report_title }}</div>
+	</div>
+	<div class="meta">
+		<span>From <b>{{ frappe.utils.formatdate(filters.from_date) }}</b> To <b>{{ frappe.utils.formatdate(filters.to_date) }}</b></span>
+		<span>Amount in Nepalese Rupee ( NPR )</span>
+	</div>
+	<table>
+		<thead>
+			<tr>
+				<th style="width: 20%">{{ 'Customer Code' if is_customer else 'Vendor Code' }}</th>
+				<th style="width: 25%">{{ 'Customer Name' if is_customer else 'Vendor Name' }}</th>
+				<th style="width: 9%">VAT/PAN</th>
+				<th class="r" style="width: 12%">Opening</th>
+				<th class="r" style="width: 11%">Debit</th>
+				<th class="r" style="width: 11%">Credit</th>
+				<th class="r" style="width: 12%">Closing</th>
+			</tr>
+		</thead>
+		<tbody>
+		{% for row in rows %}
+			{% if row.is_group_header %}
+			<tr class="group-head"><td colspan="7">{{ row.party or '' }}</td></tr>
+			{% elif row.is_group_total or row.is_grand_total %}
+			<tr class="{{ 'grand-total' if row.is_grand_total else 'group-total' }}">
+				<td colspan="3">{{ row.party_name or '' }}</td>
+				<td class="r nowrap">{{ balance(row.opening) }}</td>
+				<td class="r nowrap">{{ money(row.debit) }}</td>
+				<td class="r nowrap">{{ money(row.credit) }}</td>
+				<td class="r nowrap">{{ balance(row.closing) }}</td>
+			</tr>
+			{% else %}
+			<tr>
+				<td>{{ row.party or '' }}</td>
+				<td>{{ row.party_name or '' }}</td>
+				<td class="nowrap">{{ row.tax_id or '' }}</td>
+				<td class="r nowrap">{{ balance(row.opening) }}</td>
+				<td class="r nowrap">{{ money(row.debit) }}</td>
+				<td class="r nowrap">{{ money(row.credit) }}</td>
+				<td class="r nowrap">{{ balance(row.closing) }}</td>
+			</tr>
+			{% endif %}
+		{% endfor %}
+		</tbody>
+	</table>
+	<div class="page-no">Page {{ loop.index }} of {{ pages|length }}</div>
+</div>
+{% endfor %}
+</body>
+</html>

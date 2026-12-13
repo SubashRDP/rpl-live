@@ -1,0 +1,99 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+* { box-sizing: border-box; }
+body { font: 11px Arial, sans-serif; color: #222; line-height: 1.45; margin: 0; }
+.head { display: table; width: 100%; }
+.company, .title { display: table-cell; vertical-align: top; }
+.company { font-size: 13px; font-weight: bold; }
+.title { text-align: right; font-size: 15px; font-weight: bold; }
+.meta { display: table; width: 100%; font-size: 10px; color: #555; margin: 4px 0 6px; border-bottom: 1px solid #bbb; padding-bottom: 4px; }
+.meta span { display: table-cell; }
+.meta span:last-child { text-align: right; }
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+th { background: #f0f2f5; border-top: 1px solid #aaa; border-bottom: 1px solid #aaa; padding: 5px 4px; text-align: left; }
+td { border-bottom: 1px solid #e8e8e8; padding: 3px 4px; vertical-align: top; }
+.r { text-align: right; }
+.nowrap { white-space: nowrap; }
+.summary td { font-weight: bold; border-top: 1px solid #aaa; }
+.closing td { border-bottom: 2px solid #555; }
+.party td { font-weight: bold; background: #f2f2f2; border-top: 1px solid #999; padding: 5px 4px; }
+.detail td { font-size: 10px; color: #444; }
+.indent { padding-left: 14px; }
+.page-no { text-align: center; font-size: 10px; color: #555; margin-top: 8px; }
+.page { page-break-after: always; }
+.page:last-child { page-break-after: auto; }
+{% if orientation == 'Portrait' %}
+body { font-size: 9px; }
+.detail td { font-size: 8px; }
+{% endif %}
+</style>
+</head>
+<body>
+{% set detailed = filters.detailed_mapping %}
+{% set show_remarks = filters.show_remarks %}
+{% set show_balance = filters.show_balance is none or filters.show_balance %}
+{% set col_count = 7 + (4 if detailed else 0) + (1 if show_remarks else 0) %}
+{% for rows in pages %}
+<div class="page">
+	<div class="head">
+		<div class="company">{{ filters.company or '' }}</div>
+		<div class="title">Party Ledger - {{ party_types }}</div>
+	</div>
+	<div class="meta">
+		<span>From <b>{{ frappe.utils.formatdate(filters.from_date) }}</b> To <b>{{ frappe.utils.formatdate(filters.to_date) }}</b></span>
+		<span>Amount in Nepalese Rupee ( NPR )</span>
+	</div>
+	<table>
+		<thead>
+			<tr>
+				<th style="width: {{ widths.date }}%">Date</th>
+				<th style="width: {{ widths.miti }}%">Miti (BS)</th>
+				<th style="width: {{ widths.voucher }}%">Voucher No</th>
+				<th style="width: {{ widths.description }}%">Description</th>
+				{% if detailed %}<th style="width: {{ widths.qty }}%"></th><th style="width: {{ widths.uom }}%"></th><th style="width: {{ widths.rate }}%"></th><th style="width: {{ widths.amount }}%"></th>{% endif %}
+				<th class="r" style="width: {{ widths.debit }}%">Debit</th>
+				<th class="r" style="width: {{ widths.credit }}%">Credit</th>
+				<th class="r" style="width: {{ widths.balance }}%">Balance</th>
+				{% if show_remarks %}<th style="width: {{ widths.remarks }}%">Remarks</th>{% endif %}
+			</tr>
+		</thead>
+		<tbody>
+		{% for row in rows %}
+			{% if row.is_party_header %}
+			<tr class="party"><td colspan="{{ col_count }}">{{ row.description or '' }}</td></tr>
+			{% elif row.is_detail %}
+			<tr class="detail">
+				<td></td><td></td>
+				<td class="indent">{{ row.voucher_no or '' }}</td>
+				<td class="indent">{{ row.description or '' }}</td>
+				<td class="r">{{ row.detail_qty or '' }}</td>
+				<td>{{ row.detail_uom or '' }}</td>
+				<td class="r">{{ fmt(row.get('detail_rate')) }}</td>
+				<td class="r">{{ fmt(row.get('detail_amount')) }}</td>
+				<td></td><td></td><td></td>
+				{% if show_remarks %}<td></td>{% endif %}
+			</tr>
+			{% else %}
+			<tr class="{% if row.is_summary %}summary{% endif %}{% if row.is_closing %} closing{% endif %}">
+				<td class="nowrap">{{ frappe.utils.formatdate(row.posting_date) if row.posting_date else '' }}</td>
+				<td class="nowrap">{{ row.miti or '' }}</td>
+				<td>{{ row.voucher_no or '' }}</td>
+				<td>{{ row.description or '' }}</td>
+				{% if detailed %}<td></td><td></td><td></td><td></td>{% endif %}
+				<td class="r nowrap">{{ money(row.debit) if (row.debit or row.is_summary) else '' }}</td>
+				<td class="r nowrap">{{ money(row.credit) if (row.credit or row.is_summary) else '' }}</td>
+				<td class="r nowrap">{{ balance(row.balance) if (row.is_summary or show_balance) else '' }}</td>
+				{% if show_remarks %}<td>{{ row.remarks or '' }}</td>{% endif %}
+			</tr>
+			{% endif %}
+		{% endfor %}
+		</tbody>
+	</table>
+	<div class="page-no">Page {{ loop.index }} of {{ pages|length }}</div>
+</div>
+{% endfor %}
+</body>
+</html>

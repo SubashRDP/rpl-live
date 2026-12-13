@@ -1,0 +1,74 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+* { box-sizing: border-box; }
+body { font: 9px Arial, sans-serif; color: #222; line-height: 1.35; margin: 0; }
+.title { text-align: center; font-size: 15px; font-weight: bold; }
+.rule { text-align: center; font-size: 9px; margin-bottom: 6px; }
+.info { font-weight: bold; margin-bottom: 4px; }
+.info span { margin-right: 24px; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; border-top: 1px solid #888; border-left: 1px solid #888; }
+th, td { border-right: 1px solid #888; border-bottom: 1px solid #888; padding: 3px; vertical-align: top; }
+th { background: #f0f2f5; text-align: center; vertical-align: middle; font-weight: bold; }
+.r { text-align: right; }
+.l { text-align: left; }
+.nowrap { white-space: nowrap; }
+.bold td { font-weight: bold; background: #fafafa; }
+.page-no { text-align: center; font-size: 9px; color: #555; margin-top: 6px; }
+.page { page-break-after: always; }
+.page:last-child { page-break-after: auto; }
+{% if orientation == 'Portrait' %}
+body { font-size: 7.5px; }
+th, td { padding: 2px; }
+{% endif %}
+</style>
+</head>
+<body>
+{% for rows in pages %}
+<div class="page">
+	<div class="title">{{ title }}</div>
+	<div class="rule">(नियम २३ को उपनियम (१) को खण्ड (ज) संग सम्बन्धित )</div>
+	<div class="info">
+		<span>करदाता दर्ता नं (PAN) : {{ heading.pan }}</span>
+		<span>करदाताको नाम: {{ heading.company_name }}</span>
+		<span>साल: {{ heading.bs_year }}</span>
+		<span>कर अवधि: {{ heading.tax_period }}</span>
+		<span>({{ frappe.utils.formatdate(filters.from_date) }} - {{ frappe.utils.formatdate(filters.to_date) }})</span>
+	</div>
+	<table>
+		<thead>
+			<tr>
+				{% for cell in layout.row1 %}
+				<th colspan="{{ cell.colspan }}" rowspan="{{ cell.rowspan }}">{{ cell.text }}</th>
+				{% endfor %}
+			</tr>
+			<tr>
+				{% for field in layout.body_fields if field.group %}
+				<th>{{ field.label }}</th>
+				{% endfor %}
+			</tr>
+		</thead>
+		<tbody>
+		{% for row in rows %}
+			<tr class="{{ 'bold' if row.bold else '' }}">
+			{% for field in layout.body_fields %}
+				{% set value = row.get(field.key) %}
+				{% if field.is_amount %}
+				<td class="r nowrap">{{ fmt(value) }}</td>
+				{% elif field.align == 'r' %}
+				<td class="r">{{ value if value else '' }}</td>
+				{% else %}
+				<td class="l">{{ value if value is not none else '' }}</td>
+				{% endif %}
+			{% endfor %}
+			</tr>
+		{% endfor %}
+		</tbody>
+	</table>
+	<div class="page-no">Page {{ loop.index }} of {{ pages|length }}</div>
+</div>
+{% endfor %}
+</body>
+</html>
