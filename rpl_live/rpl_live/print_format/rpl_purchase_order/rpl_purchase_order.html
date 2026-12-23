@@ -1,0 +1,176 @@
+{#
+  RPL Purchase Order
+  Layout follows "NG Purchase Order" (mysite1). Frappe reads this file for the
+  format's HTML; the CSS is in rpl_purchase_order.json.
+#}
+{% set company_doc = frappe.get_doc("Company", doc.company) %}
+
+{# Company address: the primary one linked to the company, else any. #}
+{% set company_addresses = frappe.get_all(
+    "Address",
+    filters={"link_doctype": "Company", "link_name": doc.company},
+    fields=["address_line1", "is_primary_address"],
+    order_by="is_primary_address desc"
+) %}
+{% set company_addr = company_addresses[0] if company_addresses else None %}
+
+{# Supplier address: the one on the PO, else the supplier's first. #}
+{% if doc.supplier_address %}
+  {% set supplier_addr = frappe.get_doc("Address", doc.supplier_address) %}
+{% else %}
+  {% set supplier_addresses = frappe.get_all(
+      "Address",
+      filters={"link_doctype": "Supplier", "link_name": doc.supplier},
+      fields=["address_line1", "phone"],
+      limit=1
+  ) %}
+  {% set supplier_addr = supplier_addresses[0] if supplier_addresses else None %}
+{% endif %}
+
+{# Supplier contact: the one on the PO, else the supplier's first. #}
+{% if doc.contact_person %}
+  {% set contact = frappe.get_doc("Contact", doc.contact_person) %}
+{% else %}
+  {% set contacts = frappe.get_all(
+      "Dynamic Link",
+      filters={"link_doctype": "Supplier", "link_name": doc.supplier, "parenttype": "Contact"},
+      fields=["parent"],
+      limit=1
+  ) %}
+  {% set contact = frappe.get_doc("Contact", contacts[0].parent) if contacts else None %}
+{% endif %}
+{% set supplier_tax_id = frappe.db.get_value("Supplier", doc.supplier, "tax_id") %}
+{% set supplier_phone = (supplier_addr.phone if supplier_addr else "") or doc.contact_mobile or (contact.mobile_no if contact else "") %}
+
+{# A short order is padded with blank rows to this many, as in the NG format,
+   so the totals sit low on the page. A longer one is not padded: the totals
+   follow the last item instead of landing on a page of their own. #}
+{% set row_limit = 13 %}
+{% set item_count = doc.items | length %}
+{% set blank_rows = row_limit - item_count if item_count < row_limit else 0 %}
+
+<div>
+<table class="main-table table table-bordered">
+  <thead>
+    <tr class="company-info">
+      <td colspan="7" style="border:none;">
+        <table class="company-head">
+          <tr>
+            <td class="company-logo">
+              {% if company_doc.company_logo %}
+                <img src="{{ company_doc.company_logo }}" alt="">
+              {% endif %}
+            </td>
+            <td class="company-text">
+              <h2>{{ company_doc.company_name }}</h2>
+              {% if company_addr and company_addr.address_line1 %}
+                <p>{{ company_addr.address_line1 }}</p>
+              {% endif %}
+              <p>
+                {%- if company_doc.tax_id %}<span>VAT No:</span> {{ company_doc.tax_id }}{% endif -%}
+                {%- if company_doc.tax_id and company_doc.email %}, {% endif -%}
+                {%- if company_doc.email %}<span>Email:</span> {{ company_doc.email }}{% endif -%}
+              </p>
+            </td>
+            {# Same width as the logo cell, so the text stays centred on the page. #}
+            <td class="company-logo"></td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+
+    <tr>
+      <td colspan="7" class="doc-title">Purchase Order</td>
+    </tr>
+
+    <tr>
+      <td colspan="7" style="padding-bottom:10px !important;">
+        <table class="details">
+          <tr>
+            <td class="details-left">
+              <div>To : {{ doc.supplier_name or doc.supplier }}</div>
+              <div>PAN/VAT No : {{ supplier_tax_id or "" }}</div>
+              <div>Address : {{ supplier_addr.address_line1 if supplier_addr and supplier_addr.address_line1 else "" }}</div>
+              <div>Telephone : {{ supplier_phone or "" }}</div>
+            </td>
+            <td class="details-right">
+              <div>Order No : {{ doc.name }}</div>
+              <div>Order Date : {{ doc.get_formatted("transaction_date") }}</div>
+              <div>Required By : {{ doc.get_formatted("schedule_date") if doc.schedule_date else "" }}</div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+
+    <tr class="tableborder">
+      <th style="width:20px;">S.N</th>
+      <th style="width:100px;">Item Code</th>
+      <th style="width:400px;">Description</th>
+      <th style="width:70px; text-align:right;">Qty</th>
+      <th style="width:100px; text-align:center;">UOM</th>
+      <th style="width:95px; text-align:right;">Rate</th>
+      <th style="width:100px; text-align:right;">Amount</th>
+    </tr>
+  </thead>
+
+  <tfoot>
+    <tr>
+      <td colspan="7" style="text-align:center; padding-top:50px !important;">
+        This is a system generated document. No signature is required.
+      </td>
+    </tr>
+  </tfoot>
+
+  <tbody>
+    {% for item in doc.items %}
+    <tr class="tableborder1">
+      <td style="text-align:left;">{{ loop.index }}</td>
+      <td>{{ item.item_code }}</td>
+      <td>
+        <div>{{ item.description or item.item_name or "" }}</div>
+        {% if item.schedule_date or doc.schedule_date %}
+          <div>ETA : {{ frappe.format(item.schedule_date or doc.schedule_date, {"fieldtype": "Date"}) }}</div>
+        {% endif %}
+      </td>
+      <td style="text-align:right;">{{ item.get_formatted("qty") }}</td>
+      <td style="text-align:center;">{{ item.uom or "" }}</td>
+      <td style="text-align:right;">{{ frappe.utils.fmt_money(item.rate) }}</td>
+      <td style="text-align:right;">{{ frappe.utils.fmt_money(item.amount) }}</td>
+    </tr>
+    {% endfor %}
+    {% for i in range(blank_rows) %}
+    <tr class="tableborder1">
+      <td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td></td>
+    </tr>
+    {% endfor %}
+
+    {# Totals: Sub Total, Discount (if any), each tax / charge row on the PO, Total. #}
+    {% set tax_rows = doc.taxes | selectattr("tax_amount") | list %}
+    {% set has_discount = (doc.discount_amount or 0) != 0 %}
+    <tr class="tableborder">
+      <td colspan="5" rowspan="{{ tax_rows | length + 2 + (1 if has_discount else 0) }}" style="border:none;">
+        <strong>Amount in words : </strong>{{ doc.in_words or frappe.utils.money_in_words(doc.grand_total, doc.currency) }}
+      </td>
+      <td><strong>Sub Total</strong></td>
+      <td style="text-align:right;">{{ frappe.utils.fmt_money(doc.total) }}</td>
+    </tr>
+    {% if has_discount %}
+    <tr class="tableborder">
+      <td><strong>Discount</strong></td>
+      <td style="text-align:right;">{{ frappe.utils.fmt_money(doc.discount_amount) }}</td>
+    </tr>
+    {% endif %}
+    {% for tax in tax_rows %}
+    <tr class="tableborder">
+      <td><strong>{{ tax.description or tax.account_head }}</strong></td>
+      <td style="text-align:right;">{{ frappe.utils.fmt_money(tax.tax_amount) }}</td>
+    </tr>
+    {% endfor %}
+    <tr class="tableborder">
+      <td><strong>Total ({{ doc.currency }})</strong></td>
+      <td style="text-align:right;"><strong>{{ frappe.utils.fmt_money(doc.grand_total) }}</strong></td>
+    </tr>
+  </tbody>
+</table>
+</div>
