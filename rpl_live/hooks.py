@@ -140,6 +140,12 @@ after_migrate = ["rpl_live.custom_code.subscription.custom_fields.setup_custom_f
 # ---------------
 # Hook on document methods and events
 
+doc_events = {
+	"Unreconcile Payment": {
+		"on_submit": "rpl_live.custom_code.expense_claim.update_claims_after_unlink",
+	},
+}
+
 # doc_events = {
 # 	"*": {
 # 		"on_update": "method",
